@@ -27,6 +27,7 @@ Sdp 자체의 일반 사용법은 [공식 문서](https://github.com/bluekms/Sta
 | 데모 | 사용처 |
 |---|---|
 | `[StaticDataRecord("Excel", "<시트명>")]` | `School`, `Teacher`, `Student` |
+| `partial` 선언 (없으면 SDP0001) | `School`, `Teacher`, `Student` |
 | `[ColumnName("…")]` (한글 → 영문) | `Address.City`/`Address.Detail`, `Student.이름` |
 | `[NullString("")]` | `ContactInfo.Phone` (빈 셀 → `null`) |
 | `[Length(n)]` + `ImmutableArray` / `FrozenSet` | `School.Departments` (3), `School.Grades` (2) |
@@ -87,5 +88,6 @@ foreach (var r in staticData.School.Records) { /* ... */ }
 
 ## 빌드 흐름 (`First.csproj`)
 
-1. **`RunExcelColumnExtractor`** (`BeforeTargets="PrepareForBuild"`) — `Tools/ExcelColumnExtractor.exe`가 `SampleExcels/Excel.xlsx` → `SampleCsvs/Excel.*.csv` 생성.
-2. **`CopyStaticDataCsvs`** (`AfterTargets="Build"`) — 생성된 CSV를 빌드 출력의 `StaticData/`로 복사.
+1. **`CheckSdpLibs`** (`BeforeTargets="PrepareForBuild"`) — `libs/`에 `Sdp.dll`과 소스 제너레이터가 없으면 안내 오류를 내고 멈춘다.
+2. **`RunExcelColumnExtractor`** (`BeforeTargets="PrepareForBuild"`) — `Tools/ExcelColumnExtractor.exe`가 `SampleExcels/Excel.xlsx` → `SampleCsvs/Excel.*.csv` 생성.
+3. **`CopyStaticDataCsvs`** (`AfterTargets="Build"`) — 생성된 CSV를 빌드 출력의 `StaticData/`로 복사.

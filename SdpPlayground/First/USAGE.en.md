@@ -27,6 +27,7 @@ Attributes and patterns intentionally demonstrated in the sample:
 | Demo | Where |
 |---|---|
 | `[StaticDataRecord("Excel", "<sheet>")]` | `School`, `Teacher`, `Student` |
+| `partial` declaration (SDP0001 without it) | `School`, `Teacher`, `Student` |
 | `[ColumnName("…")]` (Korean → English) | `Address.City`/`Address.Detail`, `Student.이름` |
 | `[NullString("")]` | `ContactInfo.Phone` (empty cell → `null`) |
 | `[Length(n)]` + `ImmutableArray` / `FrozenSet` | `School.Departments` (3), `School.Grades` (2) |
@@ -87,5 +88,6 @@ foreach (var r in staticData.School.Records) { /* ... */ }
 
 ## Build flow (`First.csproj`)
 
-1. **`RunExcelColumnExtractor`** (`BeforeTargets="PrepareForBuild"`) — `Tools/ExcelColumnExtractor.exe` reads `SampleExcels/Excel.xlsx` and produces `SampleCsvs/Excel.*.csv`.
-2. **`CopyStaticDataCsvs`** (`AfterTargets="Build"`) — copies the generated CSVs into the build output's `StaticData/` folder.
+1. **`CheckSdpLibs`** (`BeforeTargets="PrepareForBuild"`) — stops with a hint when `Sdp.dll` or the source generator is missing from `libs/`.
+2. **`RunExcelColumnExtractor`** (`BeforeTargets="PrepareForBuild"`) — `Tools/ExcelColumnExtractor.exe` reads `SampleExcels/Excel.xlsx` and produces `SampleCsvs/Excel.*.csv`.
+3. **`CopyStaticDataCsvs`** (`AfterTargets="Build"`) — copies the generated CSVs into the build output's `StaticData/` folder.

@@ -16,7 +16,7 @@ It reproduces the Excel → CSV → strongly-typed record/Table loading flow wit
 | `Sdp.Tools-v<ver>-win-x64.zip` | `Tools/` (`ExcelColumnExtractor.exe`, `StaticDataHeaderGenerator.exe`) |
 
 > `First/libs/` and `Tools/*.exe` are gitignored, so they must be placed manually after every clone.
-> `Second` keeps the same extracted zip in `Second/libs/` in the repository, so it only needs `Tools/*.exe`.
+> `Second` keeps the `net10.0` and `analyzers` folders of the same zip in `Second/libs/` in the repository, so it only needs `Tools/*.exe`.
 
 ## Getting Started
 
