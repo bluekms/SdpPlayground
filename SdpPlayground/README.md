@@ -8,15 +8,15 @@ Excel → CSV → 강타입 record/Table 로딩 흐름을 작은 샘플로 재�
 ## 요구 사항
 
 - .NET 10 SDK
-- [StaticDataPipeline releases](https://github.com/bluekms/StaticDataPipeline/releases)에서 아래 세 파일을 받아 지정 경로에 배치한다.
+- [StaticDataPipeline releases](https://github.com/bluekms/StaticDataPipeline/releases)에서 아래 두 zip 을 받아 표의 경로에 압축을 푼다.
 
 | 릴리즈 자산 | 배치 경로 |
 |---|---|
-| `Sdp.dll` | `First/libs/Sdp.dll` |
-| `ExcelColumnExtractor-v<ver>-win-x64.exe` | `Tools/ExcelColumnExtractor.exe` |
-| `StaticDataHeaderGenerator-v<ver>-win-x64.exe` | `Tools/StaticDataHeaderGenerator.exe` |
+| `Sdp-v<ver>.zip` | `First/libs/` (`net10.0/Sdp.dll` 과 언어 폴더, `analyzers/Sdp.SourceGenerator.dll`) |
+| `Sdp.Tools-v<ver>-win-x64.zip` | `Tools/` (`ExcelColumnExtractor.exe`, `StaticDataHeaderGenerator.exe`) |
 
-> `Tools/*.exe`는 `.gitignore` 대상이므로 클론 직후 별도 배치가 필요하다.
+> `First/libs/`와 `Tools/*.exe`는 `.gitignore` 대상이므로 클론 직후 별도 배치가 필요하다.
+> `Second`는 같은 zip 을 푼 `Second/libs/`를 저장소에 함께 두므로 `Tools/*.exe`만 있으면 된다.
 
 ## 시작하기
 

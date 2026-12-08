@@ -8,15 +8,15 @@ It reproduces the Excel → CSV → strongly-typed record/Table loading flow wit
 ## Requirements
 
 - .NET 10 SDK
-- Download the following three files from the [StaticDataPipeline releases](https://github.com/bluekms/StaticDataPipeline/releases) and place them at the listed paths.
+- Download the following two zips from the [StaticDataPipeline releases](https://github.com/bluekms/StaticDataPipeline/releases) and extract them into the listed paths.
 
 | Release asset | Destination |
 |---|---|
-| `Sdp.dll` | `First/libs/Sdp.dll` |
-| `ExcelColumnExtractor-v<ver>-win-x64.exe` | `Tools/ExcelColumnExtractor.exe` |
-| `StaticDataHeaderGenerator-v<ver>-win-x64.exe` | `Tools/StaticDataHeaderGenerator.exe` |
+| `Sdp-v<ver>.zip` | `First/libs/` (`net10.0/Sdp.dll` with language folders, `analyzers/Sdp.SourceGenerator.dll`) |
+| `Sdp.Tools-v<ver>-win-x64.zip` | `Tools/` (`ExcelColumnExtractor.exe`, `StaticDataHeaderGenerator.exe`) |
 
-> `Tools/*.exe` is gitignored, so these binaries must be placed manually after every clone.
+> `First/libs/` and `Tools/*.exe` are gitignored, so they must be placed manually after every clone.
+> `Second` keeps the same extracted zip in `Second/libs/` in the repository, so it only needs `Tools/*.exe`.
 
 ## Getting Started
 

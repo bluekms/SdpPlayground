@@ -2,7 +2,7 @@
 
 > English: [USAGE.en.md](USAGE.en.md)
 
-[![Sdp](https://img.shields.io/badge/Sdp-v0.1.0-3b82f6)](https://github.com/bluekms/StaticDataPipeline)
+[![Sdp](https://img.shields.io/badge/Sdp-v2.0.0-3b82f6)](https://github.com/bluekms/StaticDataPipeline)
 [![Sdp Docs](https://img.shields.io/badge/Sdp%20Docs-ko-22c55e)](https://github.com/bluekms/StaticDataPipeline/blob/main/Docs/ko/README.md)
 
 [Sdp](https://github.com/bluekms/StaticDataPipeline)의 **record → Table → Manager** 흐름을 학교/선생/학생 샘플로 재현한 코드.
@@ -16,7 +16,7 @@ Sdp 자체의 일반 사용법은 [공식 문서](https://github.com/bluekms/Sta
 | [`StaticData/SampleExcels/Excel.xlsx`](StaticData/SampleExcels/Excel.xlsx) | 원본 Excel — School / Teacher / Student 3 시트 |
 | [`StaticData/SampleCsvs/`](StaticData/SampleCsvs/) | 빌드시 `ExcelColumnExtractor.exe`가 시트별로 자동 생성하는 CSV |
 | [`StaticData/SampleRecords/ExcelRecords.cs`](StaticData/SampleRecords/ExcelRecords.cs) | 시트별 record + 공용 nested record |
-| [`StaticData/Tables/*.cs`](StaticData/Tables/) | Table CRTP wrapper 3개 |
+| [`StaticData/Tables/*.cs`](StaticData/Tables/) | Table 선언 3개 |
 | [`StaticData/StaticData.cs`](StaticData/StaticData.cs) | Manager + `TableSet` + 단축 accessor |
 | [`Program.cs`](Program.cs) | `LoadAsync` → 콘솔 출력 |
 
@@ -30,36 +30,35 @@ Sdp 자체의 일반 사용법은 [공식 문서](https://github.com/bluekms/Sta
 | `[ColumnName("…")]` (한글 → 영문) | `Address.City`/`Address.Detail`, `Student.이름` |
 | `[NullString("")]` | `ContactInfo.Phone` (빈 셀 → `null`) |
 | `[Length(n)]` + `ImmutableArray` / `FrozenSet` | `School.Departments` (3), `School.Grades` (2) |
-| `[ForeignKey("Record", "Field")]` | `Teacher.SchoolName`, `Student.SchoolId`, `Student.TeacherId` |
+| `[ForeignKey("<TableSet 파라미터>", "<컬럼>")]` | `Teacher.SchoolName`, `Student.SchoolId`, `Student.TeacherId` |
 | Id 타입 브랜딩 (`record struct Id(int Value)`) | `SchoolId`, `TeacherId`, `StudentId` |
 | 중첩 record 재사용 | `Address`, `ContactInfo` (`School`에서 사용) |
 | 한글 식별자 | `Student.이름` |
 
 ## 2. Table — `Tables/*.cs`
 
-세 클래스 모두 동일 형태의 CRTP wrapper. 인덱싱·조회는 베이스 타입이 처리하므로 본문 없음.
+세 클래스 모두 `partial` 로 선언만 한다. 생성자와 로드 코드는 소스 제너레이터가 빌드할 때 만들고 인덱싱·조회는 베이스 타입이 처리하므로 본문 없음.
 
 ```csharp
-public sealed class SchoolTable(ImmutableArray<School> records)
-    : StaticDataTable<SchoolTable, School>(records);
+public sealed partial class SchoolTable : StaticDataTable<School>;
 ```
 
 ## 3. Manager — `StaticData/StaticData.cs`
 
-`TableSet`의 멤버는 nullable로 선언 (부분 로드 허용). accessor 프로퍼티가 호출부의 null-forgiving을 캡슐화한다.
+Manager 와 `TableSet` 은 `partial` 로 선언한다. `TableSet`의 멤버는 nullable 일 수 없다 (SDP0231). accessor 프로퍼티는 `Current` 를 거쳐 테이블을 돌려준다.
 
 ```csharp
-public sealed class StaticData(ILogger logger)
+public sealed partial class StaticData(ILogger logger)
     : StaticDataManager<StaticData.TableSet>(logger)
 {
-    public sealed record TableSet(
-        SchoolTable? SchoolTable,
-        TeacherTable? TeacherTable,
-        StudentTable? StudentTable);
+    public sealed partial record TableSet(
+        SchoolTable SchoolTable,
+        TeacherTable TeacherTable,
+        StudentTable StudentTable);
 
-    public SchoolTable School => Current.SchoolTable!;
-    public TeacherTable Teacher => Current.TeacherTable!;
-    public StudentTable Student => Current.StudentTable!;
+    public SchoolTable School => Current.SchoolTable;
+    public TeacherTable Teacher => Current.TeacherTable;
+    public StudentTable Student => Current.StudentTable;
 }
 ```
 

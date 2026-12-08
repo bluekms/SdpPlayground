@@ -2,7 +2,7 @@
 
 > 한국어: [USAGE.md](USAGE.md)
 
-[![Sdp](https://img.shields.io/badge/Sdp-v0.1.0-3b82f6)](https://github.com/bluekms/StaticDataPipeline)
+[![Sdp](https://img.shields.io/badge/Sdp-v2.0.0-3b82f6)](https://github.com/bluekms/StaticDataPipeline)
 [![Sdp Docs](https://img.shields.io/badge/Sdp%20Docs-en-22c55e)](https://github.com/bluekms/StaticDataPipeline/blob/main/Docs/en/README.md)
 
 A reproduction of the [Sdp](https://github.com/bluekms/StaticDataPipeline) **record → Table → Manager** flow with School/Teacher/Student sample data.
@@ -16,7 +16,7 @@ This document only lists **what lives in which file** in this project.
 | [`StaticData/SampleExcels/Excel.xlsx`](StaticData/SampleExcels/Excel.xlsx) | Source Excel — three sheets: School / Teacher / Student |
 | [`StaticData/SampleCsvs/`](StaticData/SampleCsvs/) | Per-sheet CSVs generated at build time by `ExcelColumnExtractor.exe` |
 | [`StaticData/SampleRecords/ExcelRecords.cs`](StaticData/SampleRecords/ExcelRecords.cs) | Per-sheet records + shared nested records |
-| [`StaticData/Tables/*.cs`](StaticData/Tables/) | Three Table CRTP wrappers |
+| [`StaticData/Tables/*.cs`](StaticData/Tables/) | Three Table declarations |
 | [`StaticData/StaticData.cs`](StaticData/StaticData.cs) | Manager + `TableSet` + shortcut accessors |
 | [`Program.cs`](Program.cs) | `LoadAsync` → console dump |
 
@@ -30,36 +30,35 @@ Attributes and patterns intentionally demonstrated in the sample:
 | `[ColumnName("…")]` (Korean → English) | `Address.City`/`Address.Detail`, `Student.이름` |
 | `[NullString("")]` | `ContactInfo.Phone` (empty cell → `null`) |
 | `[Length(n)]` + `ImmutableArray` / `FrozenSet` | `School.Departments` (3), `School.Grades` (2) |
-| `[ForeignKey("Record", "Field")]` | `Teacher.SchoolName`, `Student.SchoolId`, `Student.TeacherId` |
+| `[ForeignKey("<TableSet parameter>", "<column>")]` | `Teacher.SchoolName`, `Student.SchoolId`, `Student.TeacherId` |
 | Id type branding (`record struct Id(int Value)`) | `SchoolId`, `TeacherId`, `StudentId` |
 | Reusable nested records | `Address`, `ContactInfo` (used by `School`) |
 | Korean identifier | `Student.이름` |
 
 ## 2. Tables — `Tables/*.cs`
 
-All three classes are the same CRTP wrapper with no body — indexing and lookups are handled by the base type.
+All three classes are `partial` declarations with no body — the source generator emits the constructor and loading code at build time, and indexing and lookups are handled by the base type.
 
 ```csharp
-public sealed class SchoolTable(ImmutableArray<School> records)
-    : StaticDataTable<SchoolTable, School>(records);
+public sealed partial class SchoolTable : StaticDataTable<School>;
 ```
 
 ## 3. Manager — `StaticData/StaticData.cs`
 
-`TableSet` members are nullable (partial loading is allowed). The accessor properties encapsulate the null-forgiving for callers.
+The manager and `TableSet` are declared `partial`. `TableSet` members cannot be nullable (SDP0231). The accessor properties return the tables through `Current`.
 
 ```csharp
-public sealed class StaticData(ILogger logger)
+public sealed partial class StaticData(ILogger logger)
     : StaticDataManager<StaticData.TableSet>(logger)
 {
-    public sealed record TableSet(
-        SchoolTable? SchoolTable,
-        TeacherTable? TeacherTable,
-        StudentTable? StudentTable);
+    public sealed partial record TableSet(
+        SchoolTable SchoolTable,
+        TeacherTable TeacherTable,
+        StudentTable StudentTable);
 
-    public SchoolTable School => Current.SchoolTable!;
-    public TeacherTable Teacher => Current.TeacherTable!;
-    public StudentTable Student => Current.StudentTable!;
+    public SchoolTable School => Current.SchoolTable;
+    public TeacherTable Teacher => Current.TeacherTable;
+    public StudentTable Student => Current.StudentTable;
 }
 ```
 
