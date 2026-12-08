@@ -422,7 +422,6 @@ Temporary Items
 
 # StaticDataPipeline (downloaded from GitHub releases)
 First/libs/
-First/analyzers/
 Tools/*.exe
 
 # StaticDataPipeline (build-time generated CSVs from SampleExcels)
