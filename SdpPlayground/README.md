@@ -16,7 +16,7 @@ Excel → CSV → 강타입 record/Table 로딩 흐름을 작은 샘플로 재�
 | `Sdp.Tools-v<ver>-win-x64.zip` | `Tools/` (`ExcelColumnExtractor.exe`, `StaticDataHeaderGenerator.exe`) |
 
 > `First/libs/`와 `Tools/*.exe`는 `.gitignore` 대상이므로 클론 직후 별도 배치가 필요하다.
-> `Second`는 같은 zip 을 푼 `Second/libs/`를 저장소에 함께 두므로 `Tools/*.exe`만 있으면 된다.
+> `Second`는 같은 zip 의 `net10.0`, `analyzers` 폴더를 `Second/libs/`에 넣어 저장소에 함께 두므로 `Tools/*.exe`만 있으면 된다.
 
 ## 시작하기
 
