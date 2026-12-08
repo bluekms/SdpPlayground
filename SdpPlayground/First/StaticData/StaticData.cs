@@ -4,15 +4,15 @@ using Sdp.Manager;
 
 namespace First.StaticData;
 
-public sealed class StaticData(ILogger logger)
+public sealed partial class StaticData(ILogger logger)
     : StaticDataManager<StaticData.TableSet>(logger)
 {
-    public sealed record TableSet(
-        SchoolTable? SchoolTable,
-        TeacherTable? TeacherTable,
-        StudentTable? StudentTable);
+    public sealed partial record TableSet(
+        SchoolTable SchoolTable,
+        TeacherTable TeacherTable,
+        StudentTable StudentTable);
 
-    public SchoolTable School => Current.SchoolTable!;
-    public TeacherTable Teacher => Current.TeacherTable!;
-    public StudentTable Student => Current.StudentTable!;
+    public SchoolTable School => Current.SchoolTable;
+    public TeacherTable Teacher => Current.TeacherTable;
+    public StudentTable Student => Current.StudentTable;
 }
